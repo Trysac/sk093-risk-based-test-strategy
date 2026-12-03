@@ -1,16 +1,15 @@
 # risk-based-test-strategy
 
-> Build a risk-based test strategy: score modules by impact and likelihood, compare with existing tests and rank what to test first instead of chasing a coverage percentage Scala library `io.github.trysac:risk-based-test-strategy`, package
-> `io.github.trysac.risk_based_test_strategy`, MIT licensed, Scala 3 on Java >= 21, standard library only.
+> Build a risk-based test strategy: score modules by impact and likelihood, compare with existing tests and rank what to test first instead of chasing a coverage percentage. Scala 3 library and command line `io.github.trysac:risk-based-test-strategy`, package `io.github.trysac.risk_based_test_strategy`, MIT licensed, JVM 21, standard library only.
 
 ## Docs
 
 - [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
 - [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [Security](docs/SECURITY.md): threat model and limits
+- [Testing](docs/TESTING.md): test files and how to run them
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope and effort metrics

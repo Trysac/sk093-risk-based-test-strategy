@@ -3,33 +3,25 @@
 ## Running
 
 ```sh
-sbt test                  # munit suites and ScalaCheck properties
-java scripts/Check.java   # every gate, as CI and the factory run it
+sbt test
 ```
+
+## Test files
+
+All tests live in `src/test/scala/io/github/trysac/risk_based_test_strategy/`:
+
+- `AnalysisSuite.scala`: unit tests of parsing, every rule with a positive and a negative fixture, ranking order, parser error codes, the 200-character error cap, JSON and Markdown rendering and escaping.
+- `MainSuite.scala`: end-to-end tests of the command line: exit codes 0, 1 and 2, usage errors, unreadable and oversized files, byte-identical output across runs.
+- `DocsSuite.scala`: checks of the skill and document files, the `--format` flags, and the `rank.sh` script exit codes and findings.
+- `Fixtures.scala`: shared inline sample inventories; the rule cases (one positive and one negative row set per rule) are defined here.
+- `RiskPropertiesSuite.scala`: ScalaCheck properties of ranking order, rendering determinism and typed-error-only failures.
+- `TextPropertiesSuite.scala`: ScalaCheck properties of `Text.normalize` (idempotence, no surrounding whitespace).
+- `TextSuite.scala`: examples of `Text.normalize` and `BlankInputException`.
+
+Sample inputs are built inline in the tests, and temporary files are written when a real file is needed.
 
 ## Policy
 
-- Statement coverage of the library (measured by scoverage) must stay at or above 80 %; the gate
-  fails below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`intercept[T]`) and their messages.
-- Property tests (`property(...)` with `forAll` in a `munit.ScalaCheckSuite`) state invariants such
-  as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test with
-  `test("name".tag(Conformance))`, where `val Conformance = new munit.Tag("conformance")`; the test
-  task excludes the tag unless `FABRICA_CI=1`, while the lint gate always compiles it. The CI
-  `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed by the
-  optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned
-  SHA-256), and tests skip cleanly (`assume(...)`) when their tool is missing.
-
-## Layout
-
-Tests live in `src/test/scala/` in the library's package, one `*Suite.scala` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+- Tests exercise the public API and assert returned values, thrown exceptions and their messages or codes.
+- Property tests state invariants such as idempotence and deterministic output.
+- Tests are deterministic: no network, no dependence on test order.

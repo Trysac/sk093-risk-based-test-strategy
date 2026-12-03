@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the `risk-tests rank` CLI with rules SK093-R01 to SK093-R06, JSON and Markdown output, the lite skill and documentation.
 - Initial project structure from the factory utility template.

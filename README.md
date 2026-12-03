@@ -1,47 +1,59 @@
 # risk-based-test-strategy
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk093-risk-based-test-strategy/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk093-risk-based-test-strategy/actions/workflows/ci.yml)
+Build a risk-based test strategy: score modules by impact and likelihood, compare with existing tests and rank what to test first instead of chasing a coverage percentage.
 
-Build a risk-based test strategy: score modules by impact and likelihood, compare with existing tests and rank what to test first instead of chasing a coverage percentage
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Teams are often asked for a fixed coverage percentage, which does not show whether the code that matters is protected. This repository holds the `risk-tests` command line (Scala 3), a lite agent skill under `skill/` that works without building (POSIX sh and awk), and the documentation. The CLI is deterministic, reads only the file you pass, uses no network, reads no environment variables and never runs the analysed code. See [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Install
 
-Maven coordinates `io.github.trysac:risk-based-test-strategy_3` (Scala 3). Until it is published to Maven
-Central, build it from a release tag through JitPack (`https://jitpack.io`), then declare in
-`build.sbt`:
+Requires a JDK 21 and sbt.
 
-```scala
-libraryDependencies += "io.github.trysac" %% "risk-based-test-strategy" % "0.1.0"
+```sh
+sbt compile
+sbt "runMain io.github.trysac.risk_based_test_strategy.Main rank modules.csv"
 ```
 
-Requires Scala 3.9 or newer and Java 21 or newer. No dependencies outside the Scala standard
-library.
+The lite skill needs no build: `sh skill/risk-based-test-strategy/scripts/rank.sh modules.csv`.
 
 ## Usage
 
-```scala
-import io.github.trysac.risk_based_test_strategy.Text
+`risk-tests rank <modules.csv> [--format json|md]` (default `json`). Columns: `module,impact,likelihood,tests,changes[,kinds]`; impact and likelihood are 1-5; `kinds` is a `;` separated list of unit, contract, e2e, regression, error, boundary, lines.
 
-// normalize trims surrounding whitespace and lower-cases the text.
-val name = Text.normalize("  Hello World ") // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   ") // throws BlankInputException ("input is blank")
+```
+module,impact,likelihood,tests,changes,kinds
+payments,5,4,0,6,
+search,2,2,10,1,unit
 ```
 
-## Documentation
+Running `rank modules.csv --format md` prints:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```
+# Risk-based test strategy
 
-## License
+## Ranking
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+| Rank | Module | Score | Tests | Changes | Why |
+|---|---|---|---|---|---|
+| 1 | payments | 20 | 0 | 6 | impact 5 x likelihood 4 = 20; 0 tests; 6 changes |
+| 2 | search | 4 | 10 | 1 | impact 2 x likelihood 2 = 4; 10 tests; 1 changes |
+
+## Findings
+
+- SK093-R04 (portfolio): 10 of 10 tests sit in modules of impact 2 or lower
+- SK093-R01 payments (line 2): impact 5 module has no tests
+- SK093-R03 payments (line 2): 6 recent changes and no regression tests
+```
+
+See `docs/usage.md` and `docs/rules.md`.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | no findings |
+| 1 | at least one finding |
+| 2 | usage error, unreadable file or invalid input |
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and its limits.
