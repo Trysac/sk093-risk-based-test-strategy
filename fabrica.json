@@ -1,0 +1,1 @@
+{"lang": "scala", "package": "io.github.trysac:risk-based-test-strategy", "commands": {"install": [["sbt", "--batch", "update"]], "check": [["java", "scripts/Check.java"]]}}
