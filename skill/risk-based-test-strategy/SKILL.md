@@ -1,6 +1,8 @@
 ---
 name: risk-based-test-strategy
 description: "Build a risk-based test strategy: score modules by impact and likelihood, compare with existing tests and rank what to test first instead of chasing a coverage percentage. Use when deciding what to test first or setting a test strategy."
+metadata:
+  version: "1.0.0"
 ---
 
 # Risk-based test strategy (lite)
@@ -11,6 +13,14 @@ description: "Build a risk-based test strategy: score modules by impact and like
 - A minimum coverage target is demanded.
 - Payments, auth or data modules have few tests.
 - A test plan is needed for a release.
+
+## When NOT to use
+
+- Writing the tests: use go-test-craft, characterization-tests or contract-testing-pact.
+- Fixing flaky tests: use flaky-test-triage.
+- Measuring test effectiveness: use property-mutation-testing.
+- Scoring without impact input: the ranking needs your impact and likelihood judgments.
+- Risk of a single pull request: use pr-risk-rollback.
 
 ## Agent flow
 
